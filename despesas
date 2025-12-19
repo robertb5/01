@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle Simples de Gastos</title>
+    <style>
+        :root {
+            --primary-color: #4a6fa5;
+            --secondary-color: #166088;
+            --danger-color: #e63946;
+            --success-color: #2a9d8f;
+            --info-color: #457b9d;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        h1 {
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c1121f;
+        }
+
+        .btn-edit {
+            background-color: #ffb703;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background-color: #fb8500;
+        }
+
+        .btn-info {
+            background-color: var(--info-color);
+            color: white;
+        }
+
+        .btn-info:hover {
+            background-color: #315a7a;
+        }
+
+        .total-container {
+            background-color: var(--light-color);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-bottom: 25px;
+            text-align: center;
+            border-left: 5px solid var(--success-color);
+        }
+
+        .total-amount {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+        }
+
+        .expenses-list {
+            margin-top: 20px;
+        }
+
+        .expense-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px;
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.2s;
+        }
+
+        .expense-item:hover {
+            background-color: #f9f9f9;
+        }
+
+        .expense-info {
+            flex: 1;
+        }
+
+        .expense-amount {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--danger-color);
+            margin-bottom: 5px;
+        }
+
+        .expense-description {
+            color: #555;
+            margin-bottom: 5px;
+        }
+
+        .expense-date {
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+        .expense-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #888;
+            padding: 40px;
+            font-style: italic;
+        }
+
+        .actions-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .delete-all-btn {
+            background-color: #f8f9fa;
+            color: var(--danger-color);
+            border: 1px solid var(--danger-color);
+        }
+
+        .delete-all-btn:hover {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #777;
+            font-size: 0.9rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            color: var(--secondary-color);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #777;
+        }
+
+        .pdf-options {
+            margin: 20px 0;
+        }
+
+        .option-group {
+            margin-bottom: 15px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            cursor: pointer;
+        }
+
+        .option-label input {
+            width: auto;
+            margin-right: 10px;
+        }
+
+        .option-text {
+            font-weight: normal;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .expense-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .expense-actions {
+                margin-top: 15px;
+                width: 100%;
+                justify-content: flex-end;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                border-bottom: 1px solid #ddd;
+                border-left: 3px solid transparent;
+            }
+            
+            .tab.active {
+                border-left: 3px solid var(--primary-color);
+                border-bottom: 1px solid #ddd;
+            }
+            
+            .actions-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .export-buttons {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+    <!-- Incluindo a biblioteca jsPDF para gerar PDFs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Controle Simples de Gastos</h1>
+            <p class="subtitle">Anote suas compras e pagamentos de forma fácil e rápida</p>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="overview">Visão Geral</div>
+            <div class="tab" data-tab="add">Adicionar Gasto</div>
+        </div>
+        
+        <div id="overview-tab" class="tab-content active">
+            <div class="card">
+                <div class="total-container">
+                    <h3>Total de Gastos</h3>
+                    <div class="total-amount" id="total-amount">R$ 0,00</div>
+                </div>
+                
+                <div class="actions-header">
+                    <h2>Gastos Registrados</h2>
+                    <div class="export-buttons">
+                        <button class="btn btn-info" id="export-pdf-btn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 2zM9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5v2z"/>
+                                <path d="M4.5 12.5A.5.5 0 0 1 5 12h3a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zm0-2A.5.5 0 0 1 5 10h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zm1.639-3.708l1.33.886 1.854-1.855a.25.25 0 0 1 .289-.047l1.888.974V8.5a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V8s1.54-1.274 1.639-1.208zM6 8a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/>
+                            </svg>
+                            Exportar PDF
+                        </button>
+                        <button class="btn delete-all-btn" id="delete-all-btn">Excluir Todos</button>
+                    </div>
+                </div>
+                
+                <div class="expenses-list" id="expenses-list">
+                    <!-- Lista de gastos será renderizada aqui -->
+                    <div class="empty-message" id="empty-message">
+                        Nenhum gasto registrado ainda. Clique em "Adicionar Gasto" para começar.
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="add-tab" class="tab-content">
+            <div class="card">
+                <h2>Registrar Novo Gasto</h2>
+                <form id="expense-form">
+                    <div class="form-group">
+                        <label for="amount">Valor (R$)</label>
+                        <input type="number" id="amount" step="0.01" min="0.01" placeholder="Ex: 49.99" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description">Descrição</label>
+                        <textarea id="description" rows="3" placeholder="Ex: Supermercado, Conta de Luz, Gasolina..." required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="date">Data</label>
+                        <input type="date" id="date" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary" id="save-btn">Salvar Gasto</button>
+                        <button type="button" class="btn" id="cancel-edit-btn" style="display: none;">Cancelar Edição</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Modal para opções de exportação de PDF -->
+        <div class="modal" id="pdf-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">Exportar para PDF</h3>
+                    <button class="close-modal" id="close-pdf-modal">&times;</button>
+                </div>
+                
+                <div class="pdf-options">
+                    <div class="option-group">
+                        <label class="option-label">
+                            <input type="checkbox" id="include-all-data" checked>
+                            <span class="option-text">Incluir todos os dados dos gastos</span>
+                        </label>
+                    </div>
+                    
+                    <div class="option-group">
+                        <label class="option-label">
+                            <input type="checkbox" id="include-summary" checked>
+                            <span class="option-text">Incluir resumo com valor total</span>
+                        </label>
+                    </div>
+                    
+                    <div class="option-group">
+                        <label class="option-label">
+                            <input type="checkbox" id="include-date-range">
+                            <span class="option-text">Incluir apenas gastos de um período específico</span>
+                        </label>
+                    </div>
+                    
+                    <div id="date-range-options" style="display: none; margin-left: 25px; margin-top: 10px;">
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <div>
+                                <label for="start-date">Data inicial:</label>
+                                <input type="date" id="start-date" style="width: 100%; margin-top: 5px;">
+                            </div>
+                            <div>
+                                <label for="end-date">Data final:</label>
+                                <input type="date" id="end-date" style="width: 100%; margin-top: 5px;">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="option-group">
+                        <label class="option-label">
+                            <input type="checkbox" id="group-by-month">
+                            <span class="option-text">Agrupar gastos por mês</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="modal-actions">
+                    <button class="btn" id="cancel-pdf-btn">Cancelar</button>
+                    <button class="btn btn-primary" id="generate-pdf-btn">Gerar PDF</button>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Seus dados são salvos localmente no navegador | Não requer cadastro ou internet</p>
+        </footer>
+    </div>
+
+    <script>
+        // Carregar jsPDF da CDN
+        const { jsPDF } = window.jspdf;
+        
+        // Dados da aplicação
+        let expenses = [];
+        let editingExpenseId = null;
+        
+        // Elementos da interface
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const expenseForm = document.getElementById('expense-form');
+        const amountInput = document.getElementById('amount');
+        const descriptionInput = document.getElementById('description');
+        const dateInput = document.getElementById('date');
+        const saveBtn = document.getElementById('save-btn');
+        const cancelEditBtn = document.getElementById('cancel-edit-btn');
+        const expensesList = document.getElementById('expenses-list');
+        const totalAmountElement = document.getElementById('total-amount');
+        const emptyMessage = document.getElementById('empty-message');
+        const deleteAllBtn = document.getElementById('delete-all-btn');
+        const exportPdfBtn = document.getElementById('export-pdf-btn');
+        const pdfModal = document.getElementById('pdf-modal');
+        const closePdfModal = document.getElementById('close-pdf-modal');
+        const cancelPdfBtn = document.getElementById('cancel-pdf-btn');
+        const generatePdfBtn = document.getElementById('generate-pdf-btn');
+        const includeAllDataCheckbox = document.getElementById('include-all-data');
+        const includeSummaryCheckbox = document.getElementById('include-summary');
+        const includeDateRangeCheckbox = document.getElementById('include-date-range');
+        const dateRangeOptions = document.getElementById('date-range-options');
+        const startDateInput = document.getElementById('start-date');
+        const endDateInput = document.getElementById('end-date');
+        const groupByMonthCheckbox = document.getElementById('group-by-month');
+        
+        // Inicialização da aplicação
+        document.addEventListener('DOMContentLoaded', function() {
+            loadExpenses();
+            updateExpensesList();
+            setCurrentDate();
+            setDateRangeDefaults();
+            setupEventListeners();
+        });
+        
+        // Configurar ouvintes de eventos
+        function setupEventListeners() {
+            // Navegação entre abas
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+                    switchTab(tabId);
+                });
+            });
+            
+            // Formulário de gastos
+            expenseForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveExpense();
+            });
+            
+            // Cancelar edição
+            cancelEditBtn.addEventListener('click', cancelEdit);
+            
+            // Excluir todos os gastos
+            deleteAllBtn.addEventListener('click', deleteAllExpenses);
+            
+            // Exportar PDF
+            exportPdfBtn.addEventListener('click', openPdfModal);
+            
+            // Modal de PDF
+            closePdfModal.addEventListener('click', closeModal);
+            cancelPdfBtn.addEventListener('click', closeModal);
+            generatePdfBtn.addEventListener('click', generatePdf);
+            
+            // Opções de data no modal
+            includeDateRangeCheckbox.addEventListener('change', function() {
+                dateRangeOptions.style.display = this.checked ? 'block' : 'none';
+            });
+        }
+        
+        // Alternar entre abas
+        function switchTab(tabId) {
+            // Atualizar aba ativa
+            tabs.forEach(tab => {
+                if (tab.getAttribute('data-tab') === tabId) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+            
+            // Atualizar conteúdo da aba ativa
+            tabContents.forEach(content => {
+                if (content.id === `${tabId}-tab`) {
+                    content.classList.add('active');
+                } else {
+                    content.classList.remove('active');
+                }
+            });
+        }
+        
+        // Definir data atual como padrão
+        function setCurrentDate() {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            dateInput.value = `${year}-${month}-${day}`;
+        }
+        
+        // Definir datas padrão para o intervalo
+        function setDateRangeDefaults() {
+            const today = new Date();
+            const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+            
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            
+            const firstDayYear = firstDay.getFullYear();
+            const firstDayMonth = String(firstDay.getMonth() + 1).padStart(2, '0');
+            const firstDayDay = String(firstDay.getDate()).padStart(2, '0');
+            
+            startDateInput.value = `${firstDayYear}-${firstDayMonth}-${firstDayDay}`;
+            endDateInput.value = `${year}-${month}-${day}`;
+        }
+        
+        // Carregar gastos do armazenamento local
+        function loadExpenses() {
+            const storedExpenses = localStorage.getItem('simpleExpenses');
+            if (storedExpenses) {
+                expenses = JSON.parse(storedExpenses);
+            }
+        }
+        
+        // Salvar gastos no armazenamento local
+        function saveExpensesToStorage() {
+            localStorage.setItem('simpleExpenses', JSON.stringify(expenses));
+        }
+        
+        // Salvar um novo gasto ou atualizar um existente
+        function saveExpense() {
+            const amount = parseFloat(amountInput.value);
+            const description = descriptionInput.value.trim();
+            const date = dateInput.value;
+            
+            if (isNaN(amount) || amount <= 0) {
+                alert('Por favor, insira um valor válido.');
+                return;
+            }
+            
+            if (description === '') {
+                alert('Por favor, insira uma descrição.');
+                return;
+            }
+            
+            if (editingExpenseId !== null) {
+                // Atualizar gasto existente
+                const expenseIndex = expenses.findIndex(exp => exp.id === editingExpenseId);
+                if (expenseIndex !== -1) {
+                    expenses[expenseIndex] = {
+                        ...expenses[expenseIndex],
+                        amount,
+                        description,
+                        date
+                    };
+                }
+                
+                // Resetar modo de edição
+                cancelEdit();
+            } else {
+                // Adicionar novo gasto
+                const newExpense = {
+                    id: Date.now(), // ID único baseado no timestamp
+                    amount,
+                    description,
+                    date
+                };
+                
+                expenses.push(newExpense);
+            }
+            
+            // Salvar no armazenamento local
+            saveExpensesToStorage();
+            
+            // Atualizar a interface
+            updateExpensesList();
+            
+            // Limpar formulário
+            expenseForm.reset();
+            setCurrentDate();
+            
+            // Mudar para a aba de visão geral
+            switchTab('overview');
+            
+            // Mostrar mensagem de confirmação
+            alert(editingExpenseId !== null ? 'Gasto atualizado com sucesso!' : 'Gasto registrado com sucesso!');
+        }
+        
+        // Iniciar edição de um gasto
+        function editExpense(id) {
+            const expense = expenses.find(exp => exp.id === id);
+            if (!expense) return;
+            
+            // Preencher formulário com dados do gasto
+            amountInput.value = expense.amount;
+            descriptionInput.value = expense.description;
+            dateInput.value = expense.date;
+            
+            // Alterar para modo de edição
+            editingExpenseId = id;
+            saveBtn.textContent = 'Atualizar Gasto';
+            cancelEditBtn.style.display = 'inline-block';
+            
+            // Mudar para a aba de adicionar
+            switchTab('add');
+            
+            // Focar no campo de descrição
+            descriptionInput.focus();
+        }
+        
+        // Cancelar modo de edição
+        function cancelEdit() {
+            editingExpenseId = null;
+            saveBtn.textContent = 'Salvar Gasto';
+            cancelEditBtn.style.display = 'none';
+            expenseForm.reset();
+            setCurrentDate();
+        }
+        
+        // Excluir um gasto
+        function deleteExpense(id) {
+            if (confirm('Tem certeza que deseja excluir este gasto?')) {
+                expenses = expenses.filter(exp => exp.id !== id);
+                saveExpensesToStorage();
+                updateExpensesList();
+            }
+        }
+        
+        // Excluir todos os gastos
+        function deleteAllExpenses() {
+            if (expenses.length === 0) {
+                alert('Não há gastos para excluir.');
+                return;
+            }
+            
+            if (confirm('Tem certeza que deseja excluir TODOS os gastos? Esta ação não pode ser desfeita.')) {
+                expenses = [];
+                saveExpensesToStorage();
+                updateExpensesList();
+                alert('Todos os gastos foram excluídos.');
+            }
+        }
+        
+        // Atualizar a lista de gastos na interface
+        function updateExpensesList() {
+            // Ordenar gastos por data (mais recente primeiro)
+            expenses.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            // Calcular total
+            const total = expenses.reduce((sum, expense) => sum + expense.amount, 0);
+            totalAmountElement.textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+            
+            // Limpar lista atual
+            expensesList.innerHTML = '';
+            
+            // Verificar se há gastos
+            if (expenses.length === 0) {
+                expensesList.appendChild(emptyMessage);
+                emptyMessage.style.display = 'block';
+                return;
+            }
+            
+            emptyMessage.style.display = 'none';
+            
+            // Adicionar cada gasto à lista
+            expenses.forEach(expense => {
+                const expenseElement = document.createElement('div');
+                expenseElement.className = 'expense-item';
+                
+                // Formatar data para exibição - CORREÇÃO: Usar a data como string original
+                const dateParts = expense.date.split('-');
+                const formattedDate = `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`;
+                
+                // Formatar valor para exibição
+                const formattedAmount = expense.amount.toFixed(2).replace('.', ',');
+                
+                expenseElement.innerHTML = `
+                    <div class="expense-info">
+                        <div class="expense-amount">R$ ${formattedAmount}</div>
+                        <div class="expense-description">${expense.description}</div>
+                        <div class="expense-date">${formattedDate}</div>
+                    </div>
+                    <div class="expense-actions">
+                        <button class="btn btn-edit" onclick="editExpense(${expense.id})">Editar</button>
+                        <button class="btn btn-danger" onclick="deleteExpense(${expense.id})">Excluir</button>
+                    </div>
+                `;
+                
+                expensesList.appendChild(expenseElement);
+            });
+        }
+        
+        // Abrir modal de opções de PDF
+        function openPdfModal() {
+            if (expenses.length === 0) {
+                alert('Não há gastos para exportar. Adicione alguns gastos primeiro.');
+                return;
+            }
+            
+            pdfModal.style.display = 'flex';
+        }
+        
+        // Fechar modal
+        function closeModal() {
+            pdfModal.style.display = 'none';
+        }
+        
+        // Gerar PDF com as opções selecionadas
+        function generatePdf() {
+            // Fechar modal
+            closeModal();
+            
+            // Processar opções selecionadas
+            const includeAllData = includeAllDataCheckbox.checked;
+            const includeSummary = includeSummaryCheckbox.checked;
+            const filterByDateRange = includeDateRangeCheckbox.checked;
+            const groupByMonth = groupByMonthCheckbox.checked;
+            
+            // Filtrar gastos se necessário
+            let filteredExpenses = [...expenses];
+            
+            if (filterByDateRange) {
+                const startDate = new Date(startDateInput.value);
+                const endDate = new Date(endDateInput.value);
+                
+                filteredExpenses = filteredExpenses.filter(expense => {
+                    const expenseDate = new Date(expense.date);
+                    return expenseDate >= startDate && expenseDate <= endDate;
+                });
+                
+                if (filteredExpenses.length === 0) {
+                    alert('Não há gastos no período selecionado.');
+                    return;
+                }
+            }
+            
+            // Ordenar por data
+            filteredExpenses.sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            // Criar documento PDF
+            const doc = new jsPDF();
+            
+            // Configurações iniciais
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const margin = 20;
+            let currentY = margin;
+            
+            // Título do documento
+            doc.setFontSize(20);
+            doc.setFont("helvetica", "bold");
+            doc.text("Relatório de Gastos", pageWidth / 2, currentY, { align: "center" });
+            
+            currentY += 15;
+            
+            // Informações do relatório
+            doc.setFontSize(12);
+            doc.setFont("helvetica", "normal");
+            const reportDate = new Date().toLocaleDateString('pt-BR');
+            doc.text(`Data do relatório: ${reportDate}`, margin, currentY);
+            
+            currentY += 8;
+            
+            // Filtros aplicados
+            if (filterByDateRange) {
+                // CORREÇÃO: Formatar datas corretamente sem problemas de fuso horário
+                const startDateStr = startDateInput.value;
+                const endDateStr = endDateInput.value;
+                const startDateParts = startDateStr.split('-');
+                const endDateParts = endDateStr.split('-');
+                const startDateFormatted = `${startDateParts[2]}/${startDateParts[1]}/${startDateParts[0]}`;
+                const endDateFormatted = `${endDateParts[2]}/${endDateParts[1]}/${endDateParts[0]}`;
+                
+                doc.text(`Período: ${startDateFormatted} a ${endDateFormatted}`, margin, currentY);
+                currentY += 8;
+            }
+            
+            currentY += 10;
+            
+            // Se agrupar por mês
+            if (groupByMonth) {
+                generatePdfGroupedByMonth(doc, filteredExpenses, includeAllData, includeSummary);
+            } else {
+                generatePdfSimple(doc, filteredExpenses, includeAllData, includeSummary, currentY, pageWidth, margin);
+            }
+        }
+        
+        // Gerar PDF simples (sem agrupamento)
+        function generatePdfSimple(doc, expenses, includeAllData, includeSummary, startY, pageWidth, margin) {
+            let currentY = startY;
+            
+            // Tabela de gastos
+            if (includeAllData) {
+                const tableColumn = ["Data", "Descrição", "Valor (R$)"];
+                const tableRows = [];
+                
+                expenses.forEach(expense => {
+                    // CORREÇÃO: Formatar data corretamente sem problemas de fuso horário
+                    const dateParts = expense.date.split('-');
+                    const expenseDate = `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`;
+                    
+                    const expenseAmount = expense.amount.toFixed(2).replace('.', ',');
+                    const expenseRow = [expenseDate, expense.description, expenseAmount];
+                    tableRows.push(expenseRow);
+                });
+                
+                doc.autoTable({
+                    startY: currentY,
+                    head: [tableColumn],
+                    body: tableRows,
+                    margin: { left: margin, right: margin },
+                    headStyles: { fillColor: [74, 111, 165] },
+                    alternateRowStyles: { fillColor: [248, 249, 250] },
+                    styles: { fontSize: 10 },
+                    columnStyles: {
+                        0: { cellWidth: 25 },
+                        2: { cellWidth: 25, halign: 'right' }
+                    }
+                });
+                
+                // Atualizar posição Y após a tabela
+                currentY = doc.lastAutoTable.finalY + 10;
+            }
+            
+            // Resumo - APENAS VALOR TOTAL COM DESTAQUE
+            if (includeSummary) {
+                const totalAmount = expenses.reduce((sum, expense) => sum + expense.amount, 0);
+                const formattedTotal = `R$ ${totalAmount.toFixed(2).replace('.', ',')}`;
+                
+                // Adicionar espaço antes do resumo
+                currentY += 10;
+                
+                // Título "Resumo" (mantido igual)
+                doc.setFontSize(14);
+                doc.setFont("helvetica", "bold");
+                doc.text("Resumo", margin, currentY);
+                
+                currentY += 15;
+                
+                // Valor total destacado (AZUL, MAIOR, CENTRALIZADO, NEGRITO)
+                doc.setFontSize(24); // Tamanho maior
+                doc.setFont("helvetica", "bold"); // Negrito
+                doc.setTextColor(22, 96, 136); // Cor azul (#166088 - secondary-color)
+                
+                // Centralizar na página
+                doc.text(formattedTotal, pageWidth / 2, currentY, { align: "center" });
+                
+                // Resetar cor para preto para outros textos
+                doc.setTextColor(0, 0, 0);
+            }
+            
+            // Salvar o PDF
+            const fileName = `relatorio_gastos_${new Date().toISOString().slice(0, 10)}.pdf`;
+            doc.save(fileName);
+        }
+        
+        // Gerar PDF agrupado por mês
+        function generatePdfGroupedByMonth(doc, expenses, includeAllData, includeSummary) {
+            // Agrupar gastos por mês
+            const expensesByMonth = {};
+            
+            expenses.forEach(expense => {
+                // CORREÇÃO: Extrair mês e ano da data original sem problemas de fuso horário
+                const dateParts = expense.date.split('-');
+                const year = dateParts[0];
+                const month = dateParts[1];
+                const monthYearKey = `${year}-${month}`;
+                const monthYearDisplay = `${month}/${year}`;
+                
+                if (!expensesByMonth[monthYearKey]) {
+                    expensesByMonth[monthYearKey] = {
+                        displayName: monthYearDisplay,
+                        expenses: [],
+                        total: 0
+                    };
+                }
+                
+                expensesByMonth[monthYearKey].expenses.push(expense);
+                expensesByMonth[monthYearKey].total += expense.amount;
+            });
+            
+            // Ordenar meses
+            const sortedMonths = Object.keys(expensesByMonth).sort().reverse();
+            
+            let currentY = 40;
+            const margin = 20;
+            const pageWidth = doc.internal.pageSize.getWidth();
+            
+            // Para cada mês, adicionar uma seção
+            sortedMonths.forEach((monthKey, index) => {
+                const monthData = expensesByMonth[monthKey];
+                
+                // Adicionar título do mês
+                doc.setFontSize(16);
+                doc.setFont("helvetica", "bold");
+                doc.text(monthData.displayName, margin, currentY);
+                
+                currentY += 10;
+                
+                // Adicionar tabela de gastos do mês se solicitado
+                if (includeAllData) {
+                    const tableColumn = ["Data", "Descrição", "Valor (R$)"];
+                    const tableRows = [];
+                    
+                    // Ordenar gastos do mês por data
+                    monthData.expenses.sort((a, b) => {
+                        const dateA = a.date.split('-').map(Number);
+                        const dateB = b.date.split('-').map(Number);
+                        return dateA[2] - dateB[2] || dateA[1] - dateB[1] || dateA[0] - dateB[0];
+                    });
+                    
+                    monthData.expenses.forEach(expense => {
+                        // CORREÇÃO: Formatar data corretamente
+                        const dateParts = expense.date.split('-');
+                        const expenseDate = `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`;
+                        
+                        const expenseAmount = expense.amount.toFixed(2).replace('.', ',');
+                        const expenseRow = [expenseDate, expense.description, expenseAmount];
+                        tableRows.push(expenseRow);
+                    });
+                    
+                    doc.autoTable({
+                        startY: currentY,
+                        head: [tableColumn],
+                        body: tableRows,
+                        margin: { left: margin, right: margin },
+                        headStyles: { fillColor: [74, 111, 165] },
+                        alternateRowStyles: { fillColor: [248, 249, 250] },
+                        styles: { fontSize: 9 },
+                        columnStyles: {
+                            0: { cellWidth: 22 },
+                            2: { cellWidth: 22, halign: 'right' }
+                        }
+                    });
+                    
+                    // Atualizar posição Y após a tabela
+                    currentY = doc.lastAutoTable.finalY + 5;
+                }
+                
+                // Adicionar total do mês
+                doc.setFontSize(12);
+                doc.setFont("helvetica", "bold");
+                doc.text(`Total do mês: R$ ${monthData.total.toFixed(2).replace('.', ',')}`, margin, currentY);
+                
+                currentY += 15;
+                
+                // Verificar se precisa de nova página
+                if (currentY > 250 && index < sortedMonths.length - 1) {
+                    doc.addPage();
+                    currentY = margin;
+                }
+            });
+            
+            // Resumo geral - APENAS VALOR TOTAL COM DESTAQUE
+            if (includeSummary) {
+                // Adicionar nova página se necessário
+                if (currentY > 200) {
+                    doc.addPage();
+                    currentY = margin;
+                }
+                
+                const totalAmount = expenses.reduce((sum, expense) => sum + expense.amount, 0);
+                const formattedTotal = `R$ ${totalAmount.toFixed(2).replace('.', ',')}`;
+                
+                // Adicionar espaço antes do resumo
+                currentY += 10;
+                
+                // Título "Resumo Geral" (mantido igual)
+                doc.setFontSize(14);
+                doc.setFont("helvetica", "bold");
+                doc.text("Resumo Geral", margin, currentY);
+                
+                currentY += 15;
+                
+                // Valor total destacado (AZUL, MAIOR, CENTRALIZADO, NEGRITO)
+                doc.setFontSize(24); // Tamanho maior
+                doc.setFont("helvetica", "bold"); // Negrito
+                doc.setTextColor(22, 96, 136); // Cor azul (#166088 - secondary-color)
+                
+                // Centralizar na página
+                doc.text(formattedTotal, pageWidth / 2, currentY, { align: "center" });
+                
+                // Resetar cor para preto para outros textos
+                doc.setTextColor(0, 0, 0);
+            }
+            
+            // Salvar o PDF
+            const fileName = `relatorio_gastos_mensal_${new Date().toISOString().slice(0, 10)}.pdf`;
+            doc.save(fileName);
+        }
+        
+        // Exportar funções para uso global
+        window.editExpense = editExpense;
+        window.deleteExpense = deleteExpense;
+    </script>
+</body>
+</html>
